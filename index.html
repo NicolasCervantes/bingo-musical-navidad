@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bingo musical navideño</title>
+<meta name="claude:search" content="Bingo musical con canciones decembrinas colombianas, salsa, vallenato, merengue, Luis Miguel y Chayanne. La pantalla principal saca canciones, muestra el tablero, el modo de juego y un código QR; cada celular recibe un cartón aleatorio de 4 por 4 para marcar. Incluye vista del organizador con las canciones que siguen, y modos como línea, cuatro esquinas, letras o figura libre. Fondo rojo con faroles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans+Semi+Condensed:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--rojo:#c4122f;--vino:#7d0a20;--papel:#fff;--tinta:#2a0710;--luz:#ffd52e;--tenue:#8a5560;--rosa:#ffe1e4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--rojo);color:#fff;font:16px/1.45 "Sofia Sans Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2,.letra{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05}
+button,.btn{font:800 17px/1.1 "Sofia Sans Semi Condensed",system-ui,sans-serif;min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:var(--vino);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--tinta)}
+.sol{background:var(--luz);color:var(--tinta)}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:18px;padding:22px;width:min(660px,calc(100vw - 24px));max-height:88dvh;color:var(--tinta);background:var(--papel);overflow:auto}
+dialog::backdrop{background:#2a0710c4}dialog h2{font-size:26px;margin-bottom:8px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{overflow-x:clip}
+.faroles{display:grid;grid-template:minmax(0,1fr)/repeat(5,minmax(0,1fr));position:relative;pointer-events:none}
+.faroles::before{content:"";position:absolute;inset:0 -50vw auto;height:3px;background:var(--vino)}
+.faroles svg{display:block;width:100%;height:100%;overflow:visible}
+.faroles .v{fill:#e8485f}.faroles .s{fill:#a80d27}.faroles .m{fill:var(--vino)}.faroles .ll{fill:#fff3b8;opacity:0}
+.faroles .t{font-family:"Bowlby One",Impact,sans-serif;font-size:42px;fill:#fff;text-anchor:middle}
+.faroles .on .v{fill:var(--luz)}.faroles .on .s{fill:#ffb51f}.faroles .on .t{fill:var(--tinta)}.faroles .on .ll{opacity:.28}
+</style>
+
+<style>
+#host{min-height:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+#host.vivo{grid-template-columns:minmax(0,34fr) minmax(0,40fr) minmax(0,26fr)}
+.escena{overflow-x:clip;padding:0 28px 20px;display:flex;flex-direction:column;gap:14px}
+.escena .faroles{height:clamp(84px,14vh,140px);max-width:480px}
+.escena h1{font-size:clamp(28px,2.6vw,42px)}
+#sonando{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:150px}
+#sonando .tit{font:400 clamp(34px,3.7vw,68px)/1 "Bowlby One",Impact,sans-serif;text-wrap:balance;overflow-wrap:break-word;color:var(--luz)}
+#sonando .art{font-size:clamp(19px,1.7vw,27px);font-weight:600}
+#sacar{flex:1 0 100%;font-size:22px;min-height:58px}
+.caja{background:var(--vino);border-radius:16px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.caja h2{font-size:19px;margin-bottom:3px}.caja button:not(#qr),.caja .btn{background:#fff;color:var(--tinta)}.caja .fila{margin-top:8px}
+#qr{background:#fff;border-radius:8px;width:132px;height:132px;padding:6px;min-height:0}#qr svg{display:block;width:100%;height:100%}
+.mod{display:flex;align-items:center;gap:14px;background:none;padding:0;min-height:64px;justify-content:flex-start;text-align:left;font-size:20px}
+.mod small{display:block;font-size:15px;font-weight:600}
+.fig{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:60px;height:60px;flex:none}.fig i{border-radius:3px;background:#ffffff38}.fig i.x{background:var(--luz)}
+.tablero{background:var(--papel);color:var(--tinta);padding:16px;display:flex;flex-direction:column;gap:10px}
+.tablero header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.tablero header p{font-size:18px;font-weight:600}.tablero header button{background:var(--rosa);color:var(--tinta);font-size:16px;padding-inline:12px}
+#cols{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(36px,1fr);gap:4px}
+#cols button{min-height:0;padding:3px 7px;border-radius:6px;background:#fbeff0;color:var(--tinta);justify-content:flex-start;text-align:left;font:600 clamp(15px,1.15vw,19px)/1 "Sofia Sans Extra Condensed",Arial Narrow,sans-serif;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+#cols button.si{background:var(--luz);font-weight:800}#cols button.ult{background:var(--rojo);color:#fff}
+.nota{font-size:15px;color:var(--tenue)}
+#lider{background:var(--rosa);color:var(--tinta);padding:20px 18px;overflow:auto;max-height:100vh}
+#lider h2{font-size:24px}#lider ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+#lider li{background:#fff;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+#lider b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lider em{font-style:normal;font-weight:800;font-size:17px}
+#lider li div{grid-column:1/-1;height:10px;border-radius:5px;background:#f3d3d7;overflow:hidden}#lider li div i{display:block;height:100%;background:var(--rojo);border-radius:5px;transition:width .4s}
+#lider li.off{opacity:.55}#lider li.gano{background:var(--luz)}#lider li.gano div{background:#fff}
+@media(max-width:999px){#host,#host.vivo{display:block}.escena{padding-inline:16px}.tablero{padding-inline:10px}#cols{grid-auto-rows:minmax(48px,auto)}#cols button{padding:3px 4px}#lider{max-height:none}}
+</style>
+<main id="host" hidden>
+  <section class="escena">
+    <div class="faroles" id="fh"></div>
+    <h1>Bingo musical navideño</h1>
+    <button class="mod" id="bmod" aria-label="Cambiar modo de juego"></button>
+    <div id="sonando" aria-live="polite"></div>
+    <div class="fila">
+      <button id="sacar" class="sol">Sacar canción</button>
+      <button id="revelar">Mostrar título</button>
+      <button id="atras">Deshacer</button>
+      <button id="borg">Organizador</button>
+    </div>
+    <div class="caja">
+      <button id="qr" aria-label="Ampliar el código QR"></button>
+      <div><h2>Pide tu cartón</h2><p>Escanea el código con la cámara del celular.</p>
+        <div class="fila"><button id="copiar">Copiar enlace</button><a id="probar" class="btn" target="_blank" rel="noopener">Ver un cartón</a></div></div>
+    </div>
+  </section>
+  <section class="tablero">
+    <header><p id="cuenta"></p>
+      <div class="fila"><button id="bver">Verificar</button><button id="blis">Canciones</button><button id="bnew">Nueva partida</button><button id="full">Pantalla completa</button><claude-share hidden><button>Compartir</button></claude-share></div>
+    </header>
+    <div id="cols"></div>
+    <p class="nota">También puedes tocar aquí una canción para marcarla como cantada.</p>
+  </section>
+  <aside id="lider" hidden><h2>Más cerca del bingo</h2><p id="lcon"></p><ol id="lpos"></ol></aside>
+</main>
+
+<style>
+#carton{height:100dvh;min-height:540px;max-width:600px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#carton .faroles{height:clamp(64px,11vh,100px);flex:none}
+#meta{display:flex;align-items:center;gap:12px;padding-inline:6px;line-height:1.2}#meta .fig{width:46px;height:46px}#meta b{display:block;font-size:20px}#meta p{flex:1}
+#quien{min-height:44px;padding:6px 12px;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#celdas{flex:1;min-height:0;background:var(--papel);border-radius:14px;padding:6px;display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:5px}
+#celdas button{min-height:0;height:100%;padding:4px 3px;border-radius:10px;background:var(--rosa);color:var(--tinta);flex-direction:column;gap:4px;text-align:center;overflow:hidden;font:800 clamp(16px,5.2vw,27px)/1 "Sofia Sans Extra Condensed",Arial Narrow,sans-serif;hyphens:auto;-webkit-hyphens:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#celdas .lg{font-size:clamp(15px,4.5vw,24px)}#celdas .no{background:#f6f1f1;color:#6d5358}
+#celdas span{display:block;width:100%;overflow-wrap:break-word}
+#celdas small{display:block;width:100%;font-size:clamp(13px,3.6vw,17px);font-weight:600;line-height:1.05;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#celdas .si{background:var(--luz);color:var(--tinta);box-shadow:inset 0 0 0 3px #f29a00}#celdas .si small{color:var(--tinta)}
+#celdas .gana{background:var(--rojo);color:#fff;box-shadow:none}#celdas .gana small{color:#fff}
+#estado{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;min-height:42px;padding-inline:6px;line-height:1.2}
+#cod{background:#fff;color:var(--tinta);border-radius:8px;padding:5px 10px;font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;flex:none}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.acc button{padding-inline:6px;min-height:50px}
+@media(max-height:560px){#carton{height:auto}#celdas{grid-auto-rows:88px;grid-template-rows:none}#celdas button{font-size:20px}}
+</style>
+<main id="carton" hidden>
+  <div class="faroles" id="fc"></div>
+  <div id="meta"></div>
+  <div id="celdas" role="group" aria-label="Tu cartón"></div>
+  <div id="estado"><p id="msg" aria-live="polite"></p><span id="cod"></span></div>
+  <div class="acc"><button id="undo">Deshacer</button><button id="reset">Reiniciar</button><button id="nuevo" class="sol">Nuevo cartón</button></div>
+</main>
+
+<style>
+#org{max-width:640px;margin:auto;padding:22px 16px 40px}
+#org h1{font-size:30px}#osig{margin:18px 0;background:var(--vino);border-radius:16px;padding:18px}
+#osig .tit{font:400 34px/1.05 "Bowlby One",Impact,sans-serif;color:var(--luz);margin:6px 0;overflow-wrap:break-word}
+#osig .fila>*{flex:1 1 150px;min-height:54px}
+#org h2{font-size:20px;margin:22px 0 8px}#ocola{list-style:none;margin:0;padding:0;background:#fff;color:var(--tinta);border-radius:14px;overflow:hidden}
+#ocola li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--rosa)}#ocola li>div{flex:1;line-height:1.2}
+#ocola b{display:block;font-size:18px}#ocola .btn{background:var(--rosa);color:var(--tinta);font-size:15px;padding-inline:12px}#ocola label{display:grid;place-items:center;font-size:13px;min-width:48px;min-height:48px}
+#ocola input{width:24px;height:24px;margin:0;accent-color:var(--rojo)}
+</style>
+<main id="org" hidden>
+  <h1>Organizador</h1><p id="oest"></p>
+  <section id="osig"></section>
+  <h2>Prepara la fila</h2><p>Busca cada canción, agrégala a la fila de reproducción y márcala como lista.</p>
+  <ol id="ocola" style="margin-top:10px"></ol>
+  <div class="fila" style="margin-top:14px"><button id="ocop">Copiar la lista completa</button><button id="oatras">Deshacer la última</button></div>
+</main>
+
+<style>
+dialog .fila{margin-top:14px}dialog input[type=text]{font:800 22px "Sofia Sans Semi Condensed",sans-serif;width:200px;height:48px;border:2px solid var(--tinta);border-radius:10px;padding:0 12px;background:#fff;color:var(--tinta)}#icod{text-transform:uppercase}
+dialog button,dialog .btn{background:var(--rosa);color:var(--tinta)}dialog button.sol,#gens [aria-pressed=true]{background:var(--luz)}
+#vres{margin-top:14px}#vres b{font-size:22px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.mini div{min-height:58px;padding:4px 3px;border-radius:7px;background:#fbeff0;display:grid;place-items:center;text-align:center;font:600 16px/1 "Sofia Sans Extra Condensed",sans-serif;overflow-wrap:break-word}.mini .si{background:var(--luz)}.mini .gana{background:var(--rojo);color:#fff}
+#lista{columns:2 250px;margin-top:12px}#lista label{display:flex;gap:9px;align-items:center;min-height:44px;break-inside:avoid;line-height:1.15}
+#lista input,#oculto{width:22px;height:22px;accent-color:var(--rojo);flex:none}#lista small{color:var(--tenue);font-size:14px;display:block}
+.qrg svg{width:100%;max-width:420px;height:auto;display:block;margin:auto}.url{overflow-wrap:anywhere}
+#mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:12px}#mods button{flex-direction:column;gap:8px;padding:12px 6px;font-size:16px}#mods .fig i,#pinta button{background:#e9bfc5}#mods .fig i.x{background:var(--rojo)}#mods button.act{background:var(--luz)}
+#pinta{display:grid;grid-template-columns:repeat(4,48px);gap:5px;margin-top:10px}#pinta button{min-height:48px;padding:0;border-radius:8px}#pinta button.x{background:var(--rojo)}
+#fiesta{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:var(--luz);color:var(--tinta);overflow:hidden;animation:abre .35s ease-out}
+#fiesta canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fiesta .g{font:400 clamp(58px,15vw,220px)/1 "Bowlby One",Impact,sans-serif;color:var(--rojo);display:flex}#fiesta .g i{font-style:normal;animation:salta .7s ease-in-out infinite alternate}
+#fiesta p{font-size:clamp(22px,3.4vw,48px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+@keyframes salta{from{transform:translateY(10%)}to{transform:translateY(-12%)}}@keyframes abre{from{transform:scale(.7);opacity:0}}
+</style>
+<dialog id="dsi" aria-labelledby="sit"><h2 id="sit"></h2><p id="sip"></p><div class="fila"><button class="sol" id="sib"></button><button data-c>Cancelar</button></div></dialog>
+<dialog id="dqr"><div class="qrg"></div><p class="url"></p><div class="fila"><button data-c>Cerrar</button></div></dialog>
+<dialog id="dorg" aria-labelledby="ot"><h2 id="ot">Enlace del organizador</h2><p>Muestra qué canción sigue. Ábrelo en otro dispositivo y no lo compartas con los jugadores.</p>
+  <div class="fila"><button class="sol" id="ocp">Copiar enlace</button><a class="btn" id="oab" target="_blank" rel="noopener">Abrir</a><button id="oqr">Mostrar QR</button><button data-c>Cerrar</button></div><div class="qrg" hidden style="margin-top:14px"></div></dialog>
+<dialog id="dmod" aria-labelledby="mt"><h2 id="mt">Modo de juego</h2><div id="mods"></div>
+  <h2 style="font-size:20px;margin-top:20px">Dibuja tu figura</h2><p>Toca las casillas que hay que completar.</p><div id="pinta"></div>
+  <p class="nota" id="mnota" style="margin-top:12px"></p>
+  <div class="fila"><button class="sol" id="mok">Jugar este modo</button><button data-c>Cancelar</button></div></dialog>
+<dialog id="dnom" aria-labelledby="nt"><h2 id="nt">¿Cómo te llamas?</h2><p>Tu nombre aparece en la pantalla principal.</p>
+  <form class="fila" id="fnom"><input type="text" id="inom" maxlength="18" autocomplete="nickname" aria-label="Tu nombre"><button class="sol">Jugar</button></form></dialog>
+<dialog id="dver" aria-labelledby="vt"><h2 id="vt">Verificar cartón</h2><p>Escribe el código que aparece debajo del cartón del jugador.</p>
+  <form class="fila" id="fver"><input type="text" id="icod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código del cartón"><button class="sol">Verificar</button></form>
+  <div id="vres" aria-live="polite"></div><div class="fila"><button data-c>Cerrar</button></div></dialog>
+<dialog id="dlis" aria-labelledby="lt"><h2 id="lt">Canciones de la partida</h2><p id="lcu"></p>
+  <div class="fila" id="gens"></div>
+  <label class="fila"><input type="checkbox" id="oculto"> Ocultar el título al sacar, para adivinar de oído</label>
+  <p class="nota" id="lnota" style="margin-top:10px"></p>
+  <div class="fila"><button class="sol" id="lok">Guardar y empezar</button><button data-c>Cerrar</button></div>
+  <div id="lista"></div></dialog>
+<div id="fiesta" role="alertdialog" aria-labelledby="fp" hidden><canvas></canvas><div class="g" aria-hidden="true"></div><p id="fp"></p><button id="fx">Seguir jugando</button></div>
+
+<script>
+{
+// Dirección de esta página en Claude, usada para los QR cuando se abre allí
+const PUBLICO='https://claude.ai/artifact/MEXncfnMBHWM1SGpFu219A';
+// LISTADO: [título, artista]. No lo cambies durante una partida.
+// Géneros: n = navideña y tropical de diciembre, s = salsa, v = vallenato, m = merengue, b = Luis Miguel y Chayanne
+const GEN={n:'Navideñas',s:'Salsa',v:'Vallenato',m:'Merengue',b:'Luis Miguel y Chayanne'};
+const LISTAS={
+n:[['Faltan cinco pa’ las doce','Néstor Zavarce'],['El año viejo','Tony Camargo'],['La víspera de Año Nuevo','Guillermo Buitrago'],['Año nuevo, vida nueva','Billo’s Caracas Boys'],['Las cuatro fiestas','Adolfo Echeverría y Nury Borrás'],['El hijo ausente','Pastor López'],['Traicionera','Pastor López'],['Golpe con golpe','Pastor López'],['Navidad negra','Pastor López'],['Adonay','Rodolfo Aicardi y Los Hispanos'],['Cariñito','Rodolfo Aicardi'],['Tabaco y ron','Rodolfo Aicardi'],['La colegiala','Rodolfo Aicardi'],['Feliz Nochebuena','Rodolfo Aicardi y Los Hispanos'],['La cinta verde','Los Hispanos'],['Así empezaron papá y mamá','Los Graduados'],['La pelea del siglo','Los Graduados'],['La cañaguatera','Los Graduados'],['Ron de vinola','Guillermo Buitrago'],['Grito vagabundo','Guillermo Buitrago'],['La burrita','Los Corraleros de Majagual'],['Los sabanales','Los Corraleros de Majagual'],['Festival en Guararé','Los Corraleros de Majagual'],['Arbolito de Navidad','Los 50 de Joselito'],['La piña madura','Los 50 de Joselito']],
+s:[['Aires de Navidad','Héctor Lavoe y Willie Colón'],['El preso','Fruko y sus Tesos'],['Las caleñas son como las flores','The Latin Brothers'],['Cali pachanguero','Grupo Niche'],['Una aventura','Grupo Niche'],['Gotas de lluvia','Grupo Niche'],['Rebelión','Joe Arroyo'],['La noche','Joe Arroyo'],['En Barranquilla me quedo','Joe Arroyo'],['Oiga, mire, vea','Orquesta Guayacán'],['Llorarás','Oscar D’León'],['Pedro Navaja','Rubén Blades y Willie Colón'],['El cantante','Héctor Lavoe'],['Idilio','Willie Colón'],['Vivir mi vida','Marc Anthony']],
+v:[['Mensaje de Navidad','Diomedes Díaz'],['Sin medir distancias','Diomedes Díaz'],['Tú eres la reina','Diomedes Díaz'],['Los caminos de la vida','Los Diablitos'],['El santo cachón','Los Embajadores Vallenatos'],['La creciente','Binomio de Oro'],['Navidad','Binomio de Oro'],['Olvídala','Binomio de Oro de América'],['La gota fría','Carlos Vives'],['La tierra del olvido','Carlos Vives'],['Fruta fresca','Carlos Vives'],['Esta vida','Jorge Celedón y Jimmy Zambrano'],['Ay hombe','Jorge Celedón y Jimmy Zambrano']],
+m:[['Suavemente','Elvis Crespo'],['Tu sonrisa','Elvis Crespo'],['La bilirrubina','Juan Luis Guerra'],['Ojalá que llueva café','Juan Luis Guerra'],['El jardinero','Wilfrido Vargas'],['Abusadora','Wilfrido Vargas'],['La dueña del swing','Los Hermanos Rosario'],['El tiburón','Proyecto Uno'],['La ventanita','Sergio Vargas'],['Kulikitaca','Toño Rosario']],
+b:[['La incondicional','Luis Miguel'],['Ahora te puedes marchar','Luis Miguel'],['Cuando calienta el sol','Luis Miguel'],['Suave','Luis Miguel'],['Hasta que me olvides','Luis Miguel'],['La Bikina','Luis Miguel'],['Torero','Chayanne'],['Salomé','Chayanne'],['Tiempo de vals','Chayanne'],['Dejaría todo','Chayanne'],['Y tú te vas','Chayanne'],['Un siglo sin ti','Chayanne']]};
+const S=Object.entries(LISTAS).flatMap(([g,l])=>l.map(x=>[...x,g]));
+
+const $=i=>document.getElementById(i),AB='ABCDEFGHJKMNPQRTUVWXYZ2346789',TODAS=S.map((_,i)=>i);
+const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const h32=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
+const rng=s=>{let a=h32(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const mezcla=(a,r)=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(r()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const clave=n=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>AB[x%AB.length]).join('');
+const cifra=act=>{if(act.length===S.length)return't';const s=new Set(act);let t='';for(let i=0;i<S.length;i+=5){let v=0;for(let j=0;j<5;j++)if(s.has(i+j))v|=1<<j;t+=v.toString(32)}return t};
+const descifra=t=>{if(!t||t==='t')return TODAS;const a=TODAS.filter(i=>parseInt(t[i/5|0]||'0',32)>>i%5&1);return a.length>=25?a:TODAS};
+const control=act=>AB[h32(cifra(act))%AB.length];
+const hazCarton=(sem,act)=>mezcla(act,rng(sem)).slice(0,16);
+const ordenDe=(sem,act)=>mezcla(act,rng('orden'+sem));
+// MODOS: 0 = cualquier línea; los demás son figuras de 4x4 leídas por filas
+const fig=t=>[...t.replace(/ /g,'')].reduce((n,c,i)=>c==='X'?n|1<<i:n,0);
+const MODOS=[['Una línea',0],['Cartón lleno',65535],['Cuatro esquinas',fig('X..X .... .... X..X')],['Letra L',fig('X... X... X... XXXX')],['Letra B',fig('X... XXX. X..X XXX.')],['Letra I',fig('.XX. .XX. .XX. .XX.')],['Letra N',fig('X..X XX.X X.XX X..X')],['Letra G',fig('.XXX X... X.XX .XXX')],['Letra O',fig('.XX. X..X X..X .XX.')],['Letra X',fig('X..X .XX. .XX. X..X')],['Marco',fig('XXXX X..X X..X XXXX')]];
+const nomModo=m=>MODOS.find(x=>x[1]===m)?.[0]||'Figura especial';
+const bits=m=>[...Array(16).keys()].filter(i=>m>>i&1);
+const LINEAS=[0,1,2,3].flatMap(i=>[[0,1,2,3].map(j=>i*4+j),[0,1,2,3].map(j=>j*4+i)]).concat([[0,5,10,15],[3,6,9,12]]);
+const dibujo=m=>`<span class="fig" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i class="${m?m>>i&1?'x':'':i>>2===1?'x':''}"></i>`).join('')}</span>`;
+const avance=(m,modo)=>{const op=modo?[bits(modo)]:LINEAS;let b;for(const c of op){const n=c.filter(i=>m.has(i)).length;if(!b||n>b.n)b={n,de:c.length,c}}return{...b,falta:b.de-b.n,ok:b.n===b.de}};
+const ganadoras=(m,modo)=>new Set((modo?[bits(modo)]:LINEAS).filter(c=>c.every(i=>m.has(i))).flat());
+const spot=s=>'https://open.spotify.com/search/'+encodeURIComponent(S[s][0]+' '+S[s][1]);
+const farol=(l,on)=>`<svg viewBox="0 0 80 120" preserveAspectRatio="xMidYMin meet" class="${on?'on':''}" aria-hidden="true"><ellipse class="ll" cx="40" cy="66" rx="52" ry="52"/><path class="m" d="M39 0h2v22h-2zM24 20h32l4 9H20zM22 101h36l-4 8H26zM38 109h4v11h-4z"/><path class="v" d="M20 29h40l10 34-12 38H22L10 63z"/><path class="s" d="M52 29h8l10 34-12 38h-8l9-38z"/><text class="t" x="39" y="80">${l}</text></svg>`;
+const faroles=(el,n)=>el.innerHTML=[...'BINGO'].map((l,i)=>farol(l,i<n)).join('');
+const confirma=(t,p,b,fn)=>{$('sit').textContent=t;$('sip').textContent=p;$('sib').textContent=b;$('sib').onclick=()=>{$('dsi').close();fn()};$('dsi').showModal()};
+const copia=async(b,t)=>{const o=b.dataset.o||=b.textContent;let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;(b.closest('dialog')||document.body).append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}
+  b.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(()=>b.textContent=o,1800)};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- celebración ---------- */
+let fT,fR;
+const cierraF=()=>{$('fiesta').hidden=true;clearTimeout(fT);cancelAnimationFrame(fR)};$('fx').onclick=cierraF;
+const fiesta=(txt,seg)=>{cierraF();document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  const F=$('fiesta');F.hidden=false;F.querySelector('.g').innerHTML=[...'¡BINGO!'].map((l,i)=>`<i style="animation-delay:${-i*.13}s">${l}</i>`).join('');$('fp').textContent=txt;$('fx').focus();
+  try{navigator.vibrate?.([200,90,200,90,400])}catch{}
+  if(seg)fT=setTimeout(cierraF,seg*1000);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=F.querySelector('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#c4122f','#7d0a20','#fff','#e8485f'];
+  const P=Array.from({length:Math.min(170,W/5+60)},(_,i)=>({x:Math.random()*W,y:-Math.random()*H,v:2+Math.random()*4,a:Math.random()*6,g:.04+Math.random()*.12,s:7+Math.random()*11,c:col[i%4]}));
+  const paso=()=>{x.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.a+=p.g;p.x+=Math.sin(p.a)*1.2;if(p.y>H+20){p.y=-20;p.x=Math.random()*W}x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4*Math.cos(p.a),p.s,p.s/2);x.restore()}fR=requestAnimationFrame(paso)};paso()};
+
+/* ---------- conexión en vivo (solo con el servidor incluido) ---------- */
+let RED=null,es;
+const api=async(r,d)=>{const x=await fetch('api/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!x.ok)throw Object.assign(new Error(r),{st:x.status});return x.json()};
+const buscaRed=async()=>{if(self!==top||!location.protocol.startsWith('http'))return;try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const r=await fetch('api/ping',{signal:c.signal});if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();if(j.bingo)RED=j}}catch{}};
+const oye=(q,ev,caida)=>{es?.close();es=new EventSource('api/eventos?'+new URLSearchParams(q));for(const k in ev)es.addEventListener(k,e=>ev[k](JSON.parse(e.data)));const e0=es;es.onerror=()=>{caida(false);if(e0.readyState===2&&es===e0)setTimeout(()=>es===e0&&caida(true),2500)}};
+const base=()=>{if(self!==top)return PUBLICO;const u=new URL(location.href);u.hash='';if(RED?.ip&&/^(localhost|127\.|\[::1\])/.test(u.hostname))u.hostname=RED.ip;return u.href.replace(/#$/,'')};
+
+/* ---------- cartón ---------- */
+let act,K,C,tablero,modo,sala,pub=null,yo=null,enL=false;
+const listo=()=>avance(new Set(C.m),modo);
+const pintaC=()=>{
+  const m=new Set(C.m),g=ganadoras(m,modo),cel=$('celdas').children,r=listo();
+  tablero.forEach((s,i)=>{const b=cel[i],on=m.has(i);b.className=(g.has(i)?'gana':on?'si':modo&&!(modo>>i&1)?'no':'')+(S[s][0].length>20?' lg':'');b.setAttribute('aria-pressed',on)});
+  faroles($('fc'),Math.floor(5*r.n/r.de));
+  $('meta').innerHTML=`${dibujo(modo)}<p>Se juega<b>${nomModo(modo)}</b></p>${sala&&C.nom?`<button id="quien">${esc(C.nom)}</button>`:''}`;
+  if($('quien'))$('quien').onclick=pideNom;
+  const gane=pub?.gan.some(x=>x.pid===yo);
+  $('msg').textContent=sala&&!enL?'Sin conexión con la pantalla. Reintentando…':gane?'¡Hiciste bingo!':r.ok?sala?'Completo. Si no se anuncia, revisa que todas ya hayan salido.':'¡Bingo! Muestra tu código:':r.falta===1?'¡Te falta una!':`Te faltan ${r.falta}`;
+  $('cod').textContent=C.s+control(act);$('undo').disabled=!C.h.length;$('reset').disabled=!m.size;guardar(K,C)};
+const armaC=()=>{tablero=hazCarton(C.s,act);
+  $('celdas').innerHTML=tablero.map((s,i)=>`<button data-i="${i}"><span>${esc(S[s][0])}</span><small>${esc(S[s][1])}</small></button>`).join('');pintaC()};
+let envT;const envia=()=>{if(!sala||!C.nom)return;clearTimeout(envT);envT=setTimeout(()=>api('jugador',{sala,tok:C.tok,nombre:C.nom,s:C.s,m:C.m}).catch(()=>{}),120)};
+const guardaPaso=()=>{C.h.push({s:C.s,m:[...C.m]});if(C.h.length>60)C.h.shift()};
+$('celdas').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const antes=listo().ok;guardaPaso();const i=+b.dataset.i;C.m=C.m.includes(i)?C.m.filter(x=>x!==i):[...C.m,i];pintaC();envia();if(!sala&&!antes&&listo().ok)fiesta(`Completaste: ${nomModo(modo)}. Tu código es ${C.s+control(act)}`)};
+$('undo').onclick=()=>{const p=C.h.pop();if(!p)return;const otro=p.s!==C.s;C.s=p.s;C.m=p.m;otro?armaC():pintaC();envia()};
+$('reset').onclick=()=>confirma('¿Reiniciar el cartón?','Se borran todas las marcas y conservas las mismas canciones.','Borrar marcas',()=>{guardaPaso();C.m=[];pintaC();envia()});
+const otroC=()=>{guardaPaso();C.s=clave(5);C.m=[];armaC();envia()};
+$('nuevo').onclick=()=>C.m.length?confirma('¿Cambiar de cartón?','Recibes otras canciones y pierdes las marcas de este. Con Deshacer puedes volver.','Nuevo cartón',otroC):otroC();
+const pideNom=()=>{$('inom').value=C.nom||'';$('dnom').showModal()};
+$('dnom').oncancel=e=>{if(!C.nom)e.preventDefault()};
+$('fnom').onsubmit=e=>{e.preventDefault();const n=$('inom').value.trim().slice(0,18);if(!n){$('inom').focus();return}const nuevo=!C.nom;C.nom=n;$('dnom').close();pintaC();nuevo?entra():envia()};
+const entra=async()=>{try{const r=await api('jugador',{sala,tok:C.tok,nombre:C.nom,s:C.s,m:C.m});yo=r.pid;oye({sala,tok:C.tok},{publico:llegaPub},f=>{enL=false;pintaC();if(f)entra()})}catch{enL=false;pintaC();setTimeout(entra,3000)}};
+const llegaPub=p=>{const ini=!pub,vistos=new Set((pub?.r===p.r?pub.gan:[]).map(x=>x.pid));enL=true;pub=p;modo=p.modo;const cambia=cifra(p.a)!==cifra(act);act=p.a;
+  if(C.r!==p.r){if(C.r!==undefined){C.m=[];C.h=[];cierraF()}C.r=p.r;envia()}
+  cambia||ini?armaC():pintaC();
+  const nv=p.gan.filter(g=>!vistos.has(g.pid)),otros=nv.filter(g=>g.pid!==yo).map(g=>g.nombre);
+  if(otros.length<nv.length&&C.fr!==p.r){C.fr=p.r;guardar(K,C);fiesta(`¡Ganaste, ${C.nom}!${otros.length?' Empate con '+otros.join(', '):''}`)}
+  else if(!ini&&otros.length)fiesta(otros.length>1?otros.slice(0,-1).join(', ')+' y '+otros.at(-1)+' hicieron bingo':otros[0]+' hizo bingo',5)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sala&&C?.nom&&es?.readyState===2)entra()});
+
+/* ---------- partida compartida entre pantalla y organizador ---------- */
+let G,J=[],rol='';
+const CID=clave(8);
+const prox=()=>{const s=new Set(G.sal);return ordenDe(G.sem,G.a).filter(x=>!s.has(x))};
+const datos=()=>({a:G.a,sem:G.sem,sal:G.sal,modo:G.modo,r:G.r,oc:G.oc,ver:G.ver,gan:G.gan});
+let cola=Promise.resolve();
+const cambio=()=>{if(rol==='host')guardar('b5-host',G);else guardar('b5-org-'+G.sem,G);pinta();if(RED){const e=datos();cola=cola.then(()=>api('estado',{sala:G.sala,clave:G.clave,cid:CID,e})).catch(()=>{})}};
+const pinta=()=>rol==='host'?pintaH():pintaO();
+const saca=s=>{if(s===undefined||G.sal.includes(s))return;G.sal.push(s);G.ver=!G.oc;evalua();cambio()};
+const quita=()=>{G.sal.pop();G.ver=true;cambio()};
+const conecta=async()=>{try{const r=await api('estado',{sala:G.sala,clave:G.clave,cid:CID,e:datos(),crear:rol==='host',siFalta:true});Object.assign(G,r.e);enL=true;pinta();
+    oye({sala:G.sala,clave:G.clave,cid:CID},{estado:e=>{if(rol==='host'&&e.r===G.r)e.gan=G.gan;if(rol==='org'&&e.sem!==G.sem)fila=leer('b5-fila-'+e.sem)||{};Object.assign(G,e);enL=true;if(rol==='host'){guardar('b5-host',G);mira()}pinta()},jugadores:j=>{J=j;enL=true;if(rol==='host'){mira();pintaL()}else pintaO()}},f=>{enL=false;pinta();if(f)conecta()})}
+  catch(x){enL=false;if(x.st===403&&rol==='host'){G.sala=clave(4);guardar('b5-host',G)}pinta();setTimeout(conecta,3000)}};
+// el bingo solo vale con canciones que ya salieron
+const estadoJ=j=>{const t=hazCarton(j.s,G.a),sal=new Set(G.sal);return avance(new Set(j.m.filter(i=>sal.has(t[i]))),G.modo)};
+const evalua=()=>{if(rol!=='host')return[];const n=J.filter(j=>!G.gan.some(g=>g.pid===j.pid)&&estadoJ(j).ok).map(j=>({pid:j.pid,nombre:j.nombre}));if(n.length){G.gan.push(...n);const l=n.map(x=>x.nombre);fiesta(l.length>1?l.slice(0,-1).join(', ')+' y '+l.at(-1)+' hicieron bingo':l[0]+' hizo bingo')}return n};
+const mira=()=>{if(evalua().length)cambio()};
+
+/* ---------- pantalla principal ---------- */
+const nuevaG=(a,modo)=>{G={a,modo,sem:clave(5),sal:[],gan:[],r:(G?.r||0)+1,oc:G?.oc||false,ver:true,sala:G?.sala||clave(4),clave:G?.clave||clave(12)};cierraF();cambio()};
+const ABC=a=>[...a].sort((x,y)=>S[x][0].localeCompare(S[y][0],'es'));
+let colH='',urlA='';
+const pintaH=()=>{
+  const u=G.sal.at(-1),hay=u!==undefined,vis=!hay||G.ver,sel=new Set(G.sal),k=G.a.join();
+  if(colH!==k){colH=k;$('cols').innerHTML=ABC(G.a).map(s=>`<button data-s="${s}" title="${esc(S[s][1])}">${esc(S[s][0])}</button>`).join('')}
+  $('cols').querySelectorAll('button').forEach(b=>{const s=+b.dataset.s,on=sel.has(s)&&(s!==u||vis);b.className=on?s===u?'si ult':'si':'';b.setAttribute('aria-pressed',on)});
+  $('bmod').innerHTML=dibujo(G.modo)+`<span><small>Se juega</small>${nomModo(G.modo)}<small>Toca para cambiar</small></span>`;
+  $('sonando').innerHTML=!hay?'<p class="art">Cuando todos tengan su cartón, saca la primera canción.</p>':!vis?'<p class="tit">¿Cuál es?</p><p class="art">Escuchen y busquen en su cartón</p>':`<p class="tit">${esc(S[u][0])}</p><p class="art">${esc(S[u][1])}</p>`;
+  const fin=G.sal.length===G.a.length;
+  $('revelar').hidden=vis;$('atras').disabled=!hay;$('sacar').disabled=fin;$('sacar').textContent=fin?'Salieron todas':hay?'Siguiente canción':'Sacar canción';
+  $('cuenta').textContent=`${G.sal.length} de ${G.a.length} canciones`;
+  $('host').classList.toggle('vivo',!!RED);$('lider').hidden=!RED;pintaL();enlaces()};
+const pintaL=()=>{if(!RED){faroles($('fh'),5);return}
+  const L=J.map(j=>({...j,e:estadoJ(j),g:G.gan.findIndex(x=>x.pid===j.pid)})).sort((a,b)=>(a.g<0)-(b.g<0)||a.g-b.g||a.e.falta-b.e.falta||a.nombre.localeCompare(b.nombre,'es'));
+  const on=J.filter(j=>j.on).length;$('lcon').textContent=!enL?'Reconectando…':J.length?`${on} ${on===1?'celular conectado':'celulares conectados'}`:'Escanea el código y aparecerás aquí.';
+  $('lpos').innerHTML=L.slice(0,30).map(j=>`<li class="${j.g>=0?'gano':j.on?'':'off'}"><b>${esc(j.nombre)}</b><em>${j.g>=0?'¡Bingo!':j.e.falta===1?'Le falta 1':'Le faltan '+j.e.falta}</em><div><i style="width:${j.g>=0?100:100*j.e.n/j.e.de}%"></i></div></li>`).join('')+(L.length>30?`<li>Y ${L.length-30} más</li>`:'');
+  const p=L[0];faroles($('fh'),p?p.g>=0?5:Math.floor(5*p.e.n/p.e.de):0)};
+const qr=u=>{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})};
+const enlaces=()=>{const r=RED?'-'+G.sala:'',u=`${base()}#carton-${cifra(G.a)}-${G.modo.toString(36)}${r}`,o=`${base()}#organizador-${cifra(G.a)}-${G.modo.toString(36)}-${G.sem}${RED?`-${G.sala}-${G.clave}`:''}`;
+  if(u+o===urlA&&$('qr').firstChild)return;urlA=u+o;$('probar').href=u;$('oab').href=o;document.querySelector('.url').textContent=u;
+  if(!self.qrcode)return;$('qr').innerHTML=document.querySelector('#dqr .qrg').innerHTML=qr(u);document.querySelector('#dorg .qrg').innerHTML=qr(o)};
+$('sacar').onclick=()=>saca(prox()[0]);
+$('revelar').onclick=()=>{G.ver=true;cambio()};$('atras').onclick=quita;
+$('cols').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=+b.dataset.s;if(G.sal.includes(s)){G.sal=G.sal.filter(x=>x!==s);G.ver=true;cambio()}else{saca(s)}};
+$('qr').onclick=()=>$('dqr').showModal();$('copiar').onclick=e=>copia(e.currentTarget,$('probar').href);
+$('borg').onclick=()=>{document.querySelector('#dorg .qrg').hidden=true;$('dorg').showModal()};$('ocp').onclick=e=>copia(e.currentTarget,$('oab').href);$('oqr').onclick=()=>{const q=document.querySelector('#dorg .qrg');q.hidden=!q.hidden};
+$('bnew').onclick=()=>confirma('¿Empezar otra partida?',RED?'Se limpia el tablero, se mezcla de nuevo y se borran las marcas de todos los celulares.':'Se limpia el tablero y se mezcla de nuevo. Pide a los jugadores que reinicien su cartón y vuelve a abrir el enlace del organizador.','Nueva partida',()=>nuevaG(G.a,G.modo));
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+if(!document.fullscreenEnabled)$('full').hidden=true;
+let mSel=0;
+const pintaM=()=>{$('mods').innerHTML=MODOS.map(([n,m])=>`<button data-m="${m}" class="${m===mSel?'act':''}">${dibujo(m)}${n}</button>`).join('');$('pinta').innerHTML=Array.from({length:16},(_,i)=>`<button data-b="${i}" class="${mSel>>i&1?'x':''}" aria-pressed="${!!(mSel>>i&1)}" aria-label="Fila ${(i>>2)+1}, columna ${i%4+1}"></button>`).join('')};
+$('bmod').onclick=()=>{mSel=G.modo;pintaM();$('mnota').textContent=RED?'Empieza una partida nueva y el modo cambia solo en todos los celulares.':'Empieza una partida nueva y cambia el enlace: los jugadores deben escanear otra vez el código.';$('dmod').showModal()};
+$('mods').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mSel=+b.dataset.m;pintaM()}};
+$('pinta').onclick=e=>{const b=e.target.closest('[data-b]');if(b){const i=b.dataset.b;mSel^=1<<i;pintaM();document.querySelector(`[data-b="${i}"]`).focus()}};
+$('mok').onclick=()=>{$('dmod').close();nuevaG(G.a,mSel)};
+$('bver').onclick=()=>{$('vres').textContent='';$('icod').value='';$('dver').showModal()};
+$('fver').onsubmit=e=>{e.preventDefault();const c=$('icod').value.toUpperCase().replace(/[^A-Z0-9]/g,''),R=$('vres');
+  if(c.length!==6||[...c].some(x=>!AB.includes(x))){R.innerHTML='<b>Código incompleto</b><p>Son 6 letras o números, tal como salen en el celular.</p>';return}
+  if(c[5]!==control(G.a)){R.innerHTML='<b>El código no corresponde a esta partida</b><p>Revisa que esté bien escrito. Si lo está, ese cartón se generó con otro listado de canciones.</p>';return}
+  const t=hazCarton(c.slice(0,5),G.a),m=new Set(t.flatMap((s,i)=>G.sal.includes(s)?[i]:[])),r=avance(m,G.modo),g=ganadoras(m,G.modo);
+  R.innerHTML=`<b>${r.ok?'¡Bingo válido!':'Todavía no hay bingo'}</b><p>${r.ok?'Completó':'Le '+(r.falta===1?'falta 1':'faltan '+r.falta)+' para'}: ${nomModo(G.modo)}. En color, las canciones que ya salieron.</p><div class="mini">${t.map((s,i)=>`<div class="${g.has(i)?'gana':m.has(i)?'si':''}">${esc(S[s][0])}</div>`).join('')}</div>${r.ok?'<div class="fila"><button class="sol" id="vfi">Celebrar en pantalla</button></div>':''}`;
+  if(r.ok)$('vfi').onclick=()=>fiesta('Cartón '+c)};
+const cuentaL=()=>{const n=$('lista').querySelectorAll(':checked').length;$('lcu').textContent=n<25?`${n} elegidas. Se necesitan al menos 25.`:`${n} elegidas de ${S.length}.`;$('lok').disabled=n<25;const q=[...$('lista').querySelectorAll('input')];$('gens').innerHTML=Object.entries(GEN).map(([g,t])=>{const l=q.filter(x=>S[x.value][2]===g);return`<button data-p="${g}" aria-pressed="${l.every(x=>x.checked)}">${t} (${l.length})</button>`}).join('')};
+$('blis').onclick=()=>{$('lista').innerHTML=ABC(TODAS).map(i=>`<label><input type="checkbox" value="${i}" ${G.a.includes(i)?'checked':''}><span>${esc(S[i][0])}<small>${esc(S[i][1])}</small></span></label>`).join('');$('oculto').checked=G.oc;$('lnota').textContent=RED?'Al guardar empieza otra partida y cada celular recibe un cartón con el nuevo listado.':'Al guardar empieza otra partida y cambia el enlace: los jugadores deben escanear otra vez el código.';cuentaL();$('dlis').showModal()};
+$('lista').onchange=cuentaL;$('oculto').onchange=e=>{G.oc=e.target.checked;cambio()};
+$('gens').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const g=b.dataset.p,on=b.getAttribute('aria-pressed')!=='true';$('lista').querySelectorAll('input').forEach(x=>{if(S[x.value][2]===g)x.checked=on});cuentaL();document.querySelector(`[data-p="${g}"]`).focus()};
+$('lok').onclick=()=>{$('dlis').close();nuevaG([...$('lista').querySelectorAll(':checked')].map(x=>+x.value).sort((a,b)=>a-b),G.modo)};
+
+/* ---------- organizador ---------- */
+let fila={};
+const pintaO=()=>{const p=prox(),u=G.sal.at(-1),n=p[0];
+  $('oest').textContent=RED?enL?`Conectado con la pantalla. Van ${G.sal.length} de ${G.a.length}.`:'Sin conexión con la pantalla. Reintentando…':`Van ${G.sal.length} de ${G.a.length}. Avanza aquí al mismo tiempo que en la pantalla.`;
+  $('osig').innerHTML=(u!==undefined?`<p>Suena ahora: <b>${esc(S[u][0])}</b></p>`:'')+(n===undefined?'<p class="tit">No quedan canciones</p>':`<p style="margin-top:8px">Sigue</p><p class="tit">${esc(S[n][0])}</p><p>${esc(S[n][1])}</p><div class="fila" style="margin-top:14px"><a class="btn" style="background:#fff;color:var(--tinta)" target="_blank" rel="noopener" href="${spot(n)}">Buscar en Spotify</a><button class="sol" id="oson">Ya está sonando</button></div>`);
+  if($('oson'))$('oson').onclick=()=>saca(prox()[0]);
+  $('ocola').innerHTML=p.slice(0,10).map((s,i)=>`<li><div><b>${i+1}. ${esc(S[s][0])}</b>${esc(S[s][1])}</div><a class="btn" target="_blank" rel="noopener" href="${spot(s)}">Buscar</a><label><input type="checkbox" value="${s}" ${fila[s]?'checked':''}>Lista</label></li>`).join('');
+  $('oatras').disabled=!G.sal.length};
+$('ocola').onchange=e=>{fila[e.target.value]=e.target.checked;guardar('b5-fila-'+G.sem,fila)};
+$('ocop').onclick=e=>copia(e.currentTarget,ordenDe(G.sem,G.a).map((s,i)=>`${i+1}. ${S[s][0]} - ${S[s][1]}`).join('\n'));
+$('oatras').onclick=quita;
+
+/* ---------- arranque ---------- */
+const arranca=()=>{const p=location.hash.slice(1).split('-'),v=p[0]==='carton'?'carton':p[0]==='organizador'?'org':'host';for(const x of['carton','org','host'])$(x).hidden=x!==v;
+  const mo=Math.min(65535,parseInt(p[2],36)||0);
+  if(v==='carton'){act=descifra(p[1]);modo=mo;sala=RED&&p[3]||'';K='b5-'+(sala||cifra(act));C=leer(K);if(!C?.s||!Array.isArray(C.m)||!Array.isArray(C.h))C={s:clave(5),m:[],h:[],tok:clave(16)};armaC();if(sala)C.nom?entra():pideNom()}
+  else if(v==='org'){rol='org';const sem=p[3]||'';G={a:descifra(p[1]),modo:mo,sem,sal:[],gan:[],r:1,oc:false,ver:true,sala:p[4],clave:p[5]};if(!RED||!p[4])RED=null;const g=!RED&&leer('b5-org-'+sem);if(g)G=g;fila=leer('b5-fila-'+sem)||{};pintaO();if(RED)conecta()}
+  else{rol='host';const g=leer('b5-host');if(g?.sem&&g.a?.every(i=>S[i])&&Array.isArray(g.gan)){G=g;pintaH()}else{const r=RED;RED=null;nuevaG(TODAS,0);RED=r;pintaH()}if(RED)conecta();
+    if(!self.qrcode){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>{urlA='';enlaces()};s.onerror=()=>$('qr').textContent='QR no disponible';document.body.append(s)}}};
+let h0=location.hash;addEventListener('hashchange',()=>{if(location.hash!==h0){h0=location.hash;es?.close();arranca()}});
+buscaRed().then(arranca);
+// mantiene despierto un servidor gratuito mientras la página esté abierta
+setInterval(()=>{if(RED)fetch('api/ping').catch(()=>{})},4*60e3);
+}
+</script>
+</body>
+</html>
